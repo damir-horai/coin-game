@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Гра «Орел чи Решка»</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background-repeat: no-repeat;
+      min-height: 100vh;
+      margin: 0;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 50px 16px 30px;
+      color: #20243a;
+    }
+
+    h1 { margin-top: 0; }
+
+    /* Контейнер, який тримає монету в 3D-просторі */
+    .scene {
+      width: 150px;
+      height: 150px;
+      margin: 50px auto 30px;
+      perspective: 600px;
+    }
+
+    /* Сама монета */
+    .coin {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+    }
+
+    /* Спільний стиль для обох сторін монети */
+    .side {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 50px;
+      font-weight: bold;
+      border: 6px solid #d4af37;
+      backface-visibility: hidden;
+    }
+
+    /* Передня сторона — Орел */
+    .orel {
+      background-color: #ffd700;
+      color: #5c4300;
+    }
+
+    /* Задня сторона — Решка */
+    .reshka {
+      background-color: #e0e0e0;
+      color: #333333;
+      border-color: #9e9e9e;
+      transform: rotateY(180deg);
+    }
+
+    /* Анімація підкидання монети */
+    .fly {
+      animation: jumpAndSpin 1.5s ease-in-out;
+    }
+
+    @keyframes jumpAndSpin {
+      0%   { transform: translateY(0) rotateY(0deg); }
+      50%  { transform: translateY(-140px) rotateY(900deg) scale(1.2); }
+      100% { transform: translateY(0) rotateY(1800deg); }
+    }
+
+    /* Кнопки */
+    button {
+      font-size: 18px;
+      padding: 12px 24px;
+      margin: 10px;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      background-color: #007bff;
+      color: white;
+      transition: background-color .2s ease;
+    }
+
+    button:hover { background-color: #0056b3; }
+
+    button:disabled {
+      background-color: #cccccc;
+      cursor: not-allowed;
+    }
+
+    #result {
+      font-size: 24px;
+      font-weight: bold;
+      margin-top: 20px;
+      min-height: 2em;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fly { animation-duration: .01ms; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Гра «Орел чи Решка»</h1>
+  <p>Обери сторону та підкинь монету:</p>
+
+  <button id="btn-orel" type="button" onclick="play('orel')">Орел</button>
+  <button id="btn-reshka" type="button" onclick="play('reshka')">Решка</button>
+
+  <!-- Монета з двома сторонами -->
+  <div class="scene" aria-hidden="true">
+    <div class="coin" id="coin">
+      <div class="side orel">🦅</div>
+      <div class="side reshka">🏛️</div>
+    </div>
+  </div>
+
+  <!-- Результат гри -->
+  <p id="result" role="status" aria-live="polite">Зроби свій вибір!</p>
+
+  <script>
+    // Знаходимо потрібні елементи на сторінці
+    const coin = document.getElementById('coin');
+    const resultText = document.getElementById('result');
+    const btnOrel = document.getElementById('btn-orel');
+    const btnReshka = document.getElementById('btn-reshka');
+
+    let isPlaying = false;
+
+    function play(playerChoice) {
+      // Захист від повторного запуску під час анімації
+      if (isPlaying) return;
+      isPlaying = true;
+
+      // 1. Вимикаємо кнопки, поки монета летить
+      btnOrel.disabled = true;
+      btnReshka.disabled = true;
+      resultText.textContent = 'Монета в повітрі...';
+
+      // 2. Скидаємо попередній поворот і запускаємо анімацію польоту
+      coin.style.transform = '';
+      coin.classList.remove('fly');
+      void coin.offsetWidth; // Перезапускаємо анімацію
+      coin.classList.add('fly');
+
+      // 3. Загадуємо випадковий результат (50 на 50)
+      const isOrel = Math.random() < 0.5;
+      const computerChoice = isOrel ? 'orel' : 'reshka';
+
+      // 4. Чекаємо, поки закінчиться політ монети
+      setTimeout(function() {
+        coin.classList.remove('fly');
+
+        // Повертаємо монету потрібною стороною до гравця
+        if (computerChoice === 'orel') {
+          coin.style.transform = 'rotateY(0deg)';
+        } else {
+          coin.style.transform = 'rotateY(180deg)';
+        }
+
+        // Перевіряємо, чи вгадав гравець
+        if (playerChoice === computerChoice) {
+          resultText.textContent = '🎉 Ти вгадав!';
+          resultText.style.color = 'blue';
+        } else {
+          resultText.textContent = '😢 Не вгадав. Спробуй ще!';
+          resultText.style.color = 'red';
+        }
+
+        // Знову вмикаємо кнопки
+        btnOrel.disabled = false;
+        btnReshka.disabled = false;
+        isPlaying = false;
+      }, 1500);
+    }
+  </script>
+</body>
+</html>
